@@ -57,15 +57,25 @@
 /* ---------- Scratch to reveal the date ---------- */
 (() => {
   const WEDDING = { y: 2027, m: 11, d: 27 };           // Saturday, 27 November 2027
-  const ART_CIRCLE = { cx: 512, cy: 945, r: 220 };     // gold circle on the 1024x1536 artwork
   const REVEAL_AT = 0.5;                               // fraction scratched before auto-reveal
 
   const section = document.getElementById("date");
   const wrap = document.getElementById("scratch");
   const foil = document.getElementById("foil");
   const ctx = foil.getContext("2d", { willReadFrequently: true });
-  const art = new Image();
-  art.src = "assets/date-bg.webp";
+
+  // Background video: load the YouTube loop only when the section is close
+  const bgFrame = document.getElementById("dateBgVideo");
+  const loadBg = () => {
+    if (bgFrame.src) return;
+    bgFrame.addEventListener("load", () => setTimeout(() => bgFrame.classList.add("is-ready"), 1200), { once: true });
+    bgFrame.src = bgFrame.dataset.src;
+  };
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((es, io) => {
+      if (es.some((e) => e.isIntersecting)) { loadBg(); io.disconnect(); }
+    }, { rootMargin: "100% 0px" }).observe(section);
+  } else loadBg();
 
   let size = 0, dpr = 1, drawing = false, last = null, revealed = false, moves = 0;
 
@@ -80,13 +90,21 @@
     ctx.save();
     ctx.beginPath(); ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2); ctx.clip();
 
-    // the foil is the artwork's own gold circle, so it matches the design exactly
-    const { cx, cy, r } = ART_CIRCLE;
-    if (art.complete && art.naturalWidth) {
-      ctx.drawImage(art, cx - r, cy - r, r * 2, r * 2, 0, 0, size, size);
-    } else {
-      ctx.fillStyle = "#cdb48a"; ctx.fillRect(0, 0, size, size);
+    // champagne-gold foil with a fine hammered texture
+    const base = ctx.createRadialGradient(size * .38, size * .32, size * .05, size / 2, size / 2, size * .62);
+    base.addColorStop(0, "#e9d8b4");
+    base.addColorStop(.55, "#cdb58a");
+    base.addColorStop(1, "#b39a6e");
+    ctx.fillStyle = base; ctx.fillRect(0, 0, size, size);
+    const grain = Math.max(1, Math.round(size / 160));
+    for (let i = 0; i < size * size / (grain * grain * 3); i++) {
+      const x = Math.random() * size, y = Math.random() * size;
+      ctx.fillStyle = Math.random() < .5 ? "rgba(255,248,228,.16)" : "rgba(110,84,50,.10)";
+      ctx.fillRect(x, y, grain, grain);
     }
+    ctx.strokeStyle = "rgba(255,248,230,.55)";
+    ctx.lineWidth = size * 0.012;
+    ctx.beginPath(); ctx.arc(size / 2, size / 2, size / 2 - ctx.lineWidth, 0, Math.PI * 2); ctx.stroke();
     // soft champagne sheen
     const g = ctx.createLinearGradient(0, 0, size, size);
     g.addColorStop(0, "rgba(255,255,255,0)");
@@ -169,7 +187,6 @@
   foil.addEventListener("pointerup", end);
   foil.addEventListener("pointercancel", end);
 
-  art.addEventListener("load", paintFoil);
   document.fonts && document.fonts.ready.then(() => { if (!revealed && !moves) paintFoil(); });
   let resizeTimer;
   window.addEventListener("resize", () => {

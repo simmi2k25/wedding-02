@@ -165,36 +165,91 @@ body.intro-done .scroll-cue { opacity: 1; visibility: visible; }
 .date {
   position: relative;
   height: 100svh;
-  min-height: 600px;
+  min-height: 640px;
   overflow: hidden;
-  background: #f7f1ec;
+  /* shown until the video loads: same silvery-white glow as the footage */
+  background:
+    radial-gradient(ellipse at 50% 35%, #ffffff 0%, #f4eef2 45%, #ddd3da 100%);
+}
+
+/* Landscape 16:9 loop scaled to cover a portrait phone */
+.date__bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.date__bg iframe {
+  position: absolute; left: 50%; top: 50%;
+  width: calc(100svh * 16 / 9 * 1.15);   /* 15% extra hides YouTube's edges */
+  height: calc(100svh * 1.15);
+  min-width: 115%; min-height: calc(115vw * 9 / 16);
+  transform: translate(-50%, -50%);
+  border: 0;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.date__bg iframe.is-ready { opacity: 1; }
+/* blush wash so the white glitter sits in our palette, plus a soft centre for legibility */
+.date__bg::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 50%, rgba(255, 250, 245, .55), rgba(255, 250, 245, 0) 70%),
+    linear-gradient(180deg, rgba(246, 220, 230, .26), rgba(236, 214, 230, .20) 50%, rgba(246, 220, 230, .32));
+}
+
+.date__stage {
+  position: relative; z-index: 1;
+  height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 0 6cqw;
+  container-type: inline-size;
+  text-align: center;
+}
+.date__title {
+  font-family: var(--script);
+  font-weight: 400;
+  font-size: 13.5cqw; line-height: 1.1;
+  white-space: nowrap;
+  color: var(--mauve);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .8), 0 0 18px rgba(255, 255, 255, .9);
+  animation: rise 1s ease both;
+}
+.date__divider {
+  display: flex; align-items: center; gap: 2cqw;
+  width: 68cqw; margin: 3cqw 0 4cqw;
+}
+.date__divider::before, .date__divider::after {
+  content: ""; flex: 1; height: 1.5px;
+  background: linear-gradient(90deg, transparent, var(--mauve));
+}
+.date__divider::after { background: linear-gradient(90deg, var(--mauve), transparent); }
+.date__divider svg { width: 9cqw; height: 6cqw; fill: var(--mauve); opacity: .85; }
+.date__sub {
+  font-size: 5.6cqw; line-height: 1.3; font-weight: 500;
+  color: var(--mauve-deep);
+  text-shadow: 0 0 12px rgba(255, 255, 255, .95);
+  margin-bottom: 7cqw;
+}
+
+/* thin mauve ring with lotus ornaments, like the design */
+.ring {
+  position: relative;
+  width: 64cqw; aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1.5px solid rgba(160, 98, 124, .75);
   display: grid; place-items: center;
 }
-/* soft blurred copy of the art fills any space around the stage */
-.date::before {
-  content: ""; position: absolute; inset: -40px;
-  background: url("assets/date-bg.webp") center / cover;
-  filter: blur(18px) saturate(1.05);
-  opacity: .55;
-}
-/* Stage keeps the artwork's 2:3 ratio so the overlay lines up with the gold circle */
-.date__stage {
-  position: absolute; left: 50%; top: 50%;
+.ring__orn {
+  position: absolute; left: 50%;
+  width: 7cqw; height: 7cqw;
+  fill: var(--mauve);
   transform: translate(-50%, -50%);
-  height: min(100svh, 162vw, 777px);
-  aspect-ratio: 2 / 3;
-  container-type: inline-size;
-  flex-shrink: 0;
+  background: radial-gradient(circle, rgba(255, 250, 245, .95) 45%, transparent 70%);
 }
-.date__art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
+.ring__orn--top { top: 0; }
+.ring__orn--bottom { top: 100%; transform: translate(-50%, -50%) rotate(180deg); }
 
-/* circle measured on the 1024x1536 art: centre (512, 945), gold radius ~212 */
 .scratch {
-  position: absolute;
-  left: 50%; top: 61.52%;
-  width: 43%; aspect-ratio: 1;
-  transform: translate(-50%, -50%);
+  position: relative;
+  width: 58cqw; aspect-ratio: 1;
   border-radius: 50%;
+  box-shadow: 0 6px 18px rgba(125, 69, 96, .22);
   -webkit-user-select: none; user-select: none;
   -webkit-touch-callout: none;
 }
@@ -209,11 +264,11 @@ body.intro-done .scroll-cue { opacity: 1; visibility: visible; }
   text-align: center;
   line-height: 1;
 }
-.scratch__day   { font-size: 3.4cqw; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); font-weight: 600; margin-right: -.3em; }
-.scratch__num   { font-size: 15cqw; font-weight: 500; color: var(--mauve); margin: 1.4cqw 0 .4cqw; }
-.scratch__month { font-family: var(--script); font-size: 7.6cqw; color: var(--mauve-deep); }
-.scratch__rule  { width: 16cqw; height: 1px; margin: 1.6cqw 0 1.4cqw; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
-.scratch__year  { font-size: 4.2cqw; letter-spacing: .35em; font-weight: 600; color: var(--mauve); margin-right: -.35em; }
+.scratch__day   { font-size: 4.4cqw; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); font-weight: 600; margin-right: -.3em; }
+.scratch__num   { font-size: 20cqw; font-weight: 500; color: var(--mauve); margin: 1.6cqw 0 .4cqw; }
+.scratch__month { font-family: var(--script); font-size: 10cqw; color: var(--mauve-deep); }
+.scratch__rule  { width: 20cqw; height: 1px; margin: 2cqw 0 1.8cqw; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+.scratch__year  { font-size: 5.4cqw; letter-spacing: .35em; font-weight: 600; color: var(--mauve); margin-right: -.35em; }
 
 .scratch__foil {
   position: absolute; inset: 0;
@@ -237,18 +292,18 @@ body.intro-done .scroll-cue { opacity: 1; visibility: visible; }
 .scratch.is-touched .scratch__hint { opacity: 0; }
 
 .save {
-  position: absolute; left: 50%; top: 79.5%;
-  transform: translate(-50%, 10px);
-  display: flex; flex-direction: column; align-items: center; gap: 2.2cqw;
+  margin-top: 8cqw;
+  transform: translateY(10px);
+  display: flex; flex-direction: column; align-items: center; gap: 3cqw;
   opacity: 0; visibility: hidden;
   transition: opacity .9s ease .5s, transform .9s ease .5s, visibility .9s .5s;
   white-space: nowrap;
 }
-.date.is-revealed .save { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
-.save__title { font-family: var(--script); font-size: 8cqw; color: var(--mauve-deep); line-height: 1; }
+.date.is-revealed .save { opacity: 1; visibility: visible; transform: none; }
+.save__title { font-family: var(--script); font-size: 10cqw; color: var(--mauve-deep); line-height: 1; text-shadow: 0 0 12px rgba(255, 255, 255, .95); }
 .save__btn {
-  padding: 2.2cqw 6cqw;
-  font-size: 3.4cqw; font-weight: 600; letter-spacing: .18em; text-transform: uppercase;
+  padding: 3cqw 8cqw;
+  font-size: 4cqw; font-weight: 600; letter-spacing: .18em; text-transform: uppercase;
   color: var(--ivory);
   background: linear-gradient(135deg, var(--mauve), var(--mauve-deep));
   border-radius: 999px;
